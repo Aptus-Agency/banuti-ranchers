@@ -3,6 +3,7 @@ import "./globals.css"
 import { Inter } from "next/font/google"
 import { ThemeProvider } from "@/providers/theme-provider"
 import UIThemeProvider from "@/providers/ui-theme-provider"
+import { QueryProvider } from "@/providers/query-provider"
 // src/app/layout.tsx
 import { TooltipProvider } from "@/components/ui/tooltip"
 
@@ -75,7 +76,9 @@ export default function RootLayout({
       <body className={`${inter.className} antialiased`}>
         <ThemeProvider defaultTheme="dark">
           <UIThemeProvider>
-            <TooltipProvider delayDuration={0}>{children}</TooltipProvider>
+            <QueryProvider>
+              <TooltipProvider delayDuration={0}>{children}</TooltipProvider>
+            </QueryProvider>
           </UIThemeProvider>
         </ThemeProvider>
       </body>

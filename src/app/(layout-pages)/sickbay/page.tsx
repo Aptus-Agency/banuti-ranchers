@@ -4,7 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 import { toast } from "sonner"
 
-import { useApi } from "@/hooks/use-api"
+import { useApi, useInvalidate } from "@/hooks/use-api"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { NativeSelect } from "@/components/ui/native-select"
@@ -66,7 +66,11 @@ function CloseCaseControls({ hc, onDone }: { hc: HealthCase; onDone: () => void 
 
 export default function SickBayPage() {
   const role = useAuth((s) => s.user?.role)
-  const { data: cases, loading, refresh } = useApi<HealthCase[]>("/health")
+  const { data: cases, loading } = useApi<HealthCase[]>("/health")
+  const invalidate = useInvalidate()
+
+  // closing a case (recovered / sold / died) touches animals, counts and alerts
+  const afterCaseClosed = () => invalidate("/health", "/animals", "/dashboard", "/alerts", "/herds", "/counts", "/reports", "/movements")
   const open = (cases ?? []).filter((c) => !c.sickbay_out_at)
   const closed = (cases ?? []).filter((c) => !!c.sickbay_out_at).slice(0, 10)
 
@@ -135,7 +139,7 @@ export default function SickBayPage() {
                     </p>
                   )}
 
-                  {canManageHealth(role) && <CloseCaseControls hc={hc} onDone={refresh} />}
+                  {canManageHealth(role) && <CloseCaseControls hc={hc} onDone={afterCaseClosed} />}
                 </CardContent>
               </Card>
             )

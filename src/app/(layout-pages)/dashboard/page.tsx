@@ -61,10 +61,10 @@ export default function DashboardPage() {
   const role = useAuth((s) => s.user?.role)
   const showMoney = role === "owner" || role === "manager"
 
-  const { data: dash, loading } = useApi<Dashboard>("/dashboard", { pollMs: 15000 })
-  const { data: openAlerts } = useApi<AlertOut[]>("/alerts?status=OPEN", { pollMs: 15000 })
-  const { data: cases } = useApi<HealthCaseOut[]>("/health?open_only=true", { pollMs: 15000 })
-  const { data: fin } = useApi<FinancialReport | null>(showMoney ? "/reports/financial" : null, { pollMs: 30000 })
+  const { data: dash, loading } = useApi<Dashboard>("/dashboard")
+  const { data: openAlerts } = useApi<AlertOut[]>("/alerts?status=OPEN")
+  const { data: cases } = useApi<HealthCaseOut[]>("/health?open_only=true")
+  const { data: fin } = useApi<FinancialReport | null>(showMoney ? "/reports/financial" : null)
 
   const chartData =
     fin?.monthly?.map((m) => ({

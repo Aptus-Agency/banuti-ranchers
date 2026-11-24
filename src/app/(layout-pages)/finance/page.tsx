@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import { Plus, Undo2 } from "lucide-react"
 
-import { useApi } from "@/hooks/use-api"
+import { useApi, useInvalidate } from "@/hooks/use-api"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
@@ -132,15 +132,19 @@ export default function FinancePage() {
   const role = useAuth((s) => s.user?.role)
   const canSell = canRecordSales(role)
   const { data: financial } = useApi<Financial>(canSell ? "/reports/financial?months=6" : null)
-  const { data: sales, refresh: refreshSales } = useApi<Sale[]>("/finance/sales")
-  const { data: expenses, refresh: refreshExpenses } = useApi<Expense[]>("/finance/expenses")
+  const { data: sales } = useApi<Sale[]>("/finance/sales")
+  const { data: expenses } = useApi<Expense[]>("/finance/expenses")
+  const invalidate = useInvalidate()
+
+  // every financial write updates money reports and the dashboard at once
+  const afterMoneyChange = () => invalidate("/finance", "/reports", "/dashboard", "/alerts", "/animals")
 
   async function voidSale(id: number, tag: string | null) {
     if (!window.confirm(`Void the sale of ${tag}? The animal returns to FOR_SALE — history stays intact.`)) return
     try {
       await api(`/finance/sales/${id}/void`, { method: "POST" })
       toast.success("Sale voided — records corrected")
-      refreshSales()
+      afterMoneyChange()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to void")
     }
@@ -152,7 +156,7 @@ export default function FinancePage() {
         title="Sales & Expenses"
         description="Revenue captured from selling cows, and every shilling spent to run the ranch."
       >
-        <RecordExpenseDialog onDone={refreshExpenses} />
+        <RecordExpenseDialog onDone={afterMoneyChange} />
       </PageHeader>
 
       {canSell && (

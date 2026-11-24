@@ -4,7 +4,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { Plus, UserX } from "lucide-react"
 
-import { useApi } from "@/hooks/use-api"
+import { useApi, useInvalidate } from "@/hooks/use-api"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -120,7 +120,10 @@ function AddUserDialog({ onDone }: { onDone: () => void }) {
 
 export default function UsersPage() {
   const me = useAuth((s) => s.user)
-  const { data: users, loading, refresh } = useApi<UserRow[] | null>(canManageUsers(me?.role) ? "/users" : null)
+  const { data: users, loading } = useApi<UserRow[] | null>(canManageUsers(me?.role) ? "/users" : null)
+  const invalidate = useInvalidate()
+
+  const refreshUsers = () => invalidate("/users")
 
   async function toggleActive(u: UserRow) {
     try {
@@ -129,7 +132,7 @@ export default function UsersPage() {
         body: JSON.stringify({ active: !u.active }),
       })
       toast.success(u.active ? `${u.name} deactivated` : `${u.name} re-activated`)
-      refresh()
+      refreshUsers()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to update")
     }
@@ -150,7 +153,7 @@ export default function UsersPage() {
         title="Users"
         description="Owner has full control: add people, set their role, deactivate accounts."
       >
-        <AddUserDialog onDone={refresh} />
+        <AddUserDialog onDone={refreshUsers} />
       </PageHeader>
 
       <div className="rounded-xl border">

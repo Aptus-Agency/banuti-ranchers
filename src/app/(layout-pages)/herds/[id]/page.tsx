@@ -4,7 +4,7 @@ import { useParams } from "next/navigation"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
-import { useApi } from "@/hooks/use-api"
+import { useApi, useInvalidate } from "@/hooks/use-api"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { HerdTypeBadge, PageHeader, StatusBadge } from "@/components/banuti/page-header"
@@ -33,9 +33,21 @@ export default function HerdDetailPage() {
   const params = useParams<{ id: string }>()
   const herdId = params.id
   const { data: herd, loading: herdLoading } = useApi<Herd>(herdId ? `/herds/${herdId}` : null)
-  const { data: animals, loading, refresh: refreshAnimals } = useApi<Animal[]>(
+  const { data: animals, loading } = useApi<Animal[]>(
     herdId ? `/animals?herd_id=${herdId}&live_only=true` : null
   )
+  const invalidate = useInvalidate()
+
+  // recording a (mis)count affects the alerts list, dashboard and the counts history
+  const onCountRecorded = () =>
+    invalidate(
+      "/counts",
+      "/alerts",
+      "/dashboard",
+      "/herds",
+      "/animals",
+      herdId ? `/herds/${herdId}` : "/herds/"
+    )
 
   return (
     <div>
@@ -58,7 +70,7 @@ export default function HerdDetailPage() {
               herdId={herd.id}
               herdName={herd.name}
               expectedCount={animals?.length ?? 0}
-              onDone={refreshAnimals}
+              onDone={onCountRecorded}
             />
           )}
         </PageHeader>
