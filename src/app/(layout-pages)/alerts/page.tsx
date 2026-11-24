@@ -18,6 +18,7 @@ type Alert = {
   severity: string
   message: string
   raised_at: string
+  created_at: string | null
   status: string
   animal_id: number | null
   animal_tag: string | null
@@ -91,7 +92,11 @@ export default function AlertsPage() {
                   )}
                 </p>
                 <p className="text-sm text-muted-foreground">{a.message}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">Raised {formatDate(a.raised_at)}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Created {a.created_at ? new Date(a.created_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : formatDate(a.raised_at)}
+                  {a.raised_at.slice(0, 10) !== (a.created_at ?? a.raised_at).slice(0, 10) &&
+                    ` · event date ${formatDate(a.raised_at)}`}
+                </p>
               </div>
               {canResolveAlerts(role) && (
                 <Button size="sm" variant="outline" onClick={() => resolve(a.id)}>
@@ -111,7 +116,9 @@ export default function AlertsPage() {
               <div key={a.id} className="flex items-center gap-3 rounded-lg border px-4 py-2.5 text-sm opacity-60">
                 <SeverityBadge severity={a.severity} />
                 <span className="flex-1 truncate">{a.message}</span>
-                <span className="text-xs text-muted-foreground">{formatDate(a.raised_at)}</span>
+                <span className="text-xs text-muted-foreground">
+                  Created {a.created_at ? new Date(a.created_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : formatDate(a.raised_at)}
+                </span>
               </div>
             ))}
           </div>
