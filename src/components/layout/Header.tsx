@@ -7,6 +7,7 @@ import { NotificationDropdown } from "@/components/notification-dropdown"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { GlobalSearch } from "@/components/global-search"
 import { UserDropdown } from "@/components/UserDropdown"
+import { ActionsMenu } from "@/components/banuti/actions-menu"
 
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Button } from "@/components/ui/button"
@@ -52,6 +53,7 @@ export default function Header() {
 
             <div className="ml-auto flex items-center gap-1">
                 <GlobalSearch />
+                <ActionsMenu />
                 <ThemeToggle />
                 <div className="relative hidden md:inline-flex">
                     <NotificationDropdown />

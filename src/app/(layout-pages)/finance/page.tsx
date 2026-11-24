@@ -1,10 +1,10 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { toast } from "sonner"
-import { Plus, Undo2 } from "lucide-react"
+import { Undo2 } from "lucide-react"
 
-import { useApi, useInvalidate } from "@/hooks/use-api"
+import { useApi } from "@/hooks/use-api"
+import { useInvalidateAfter } from "@/lib/invalidation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
@@ -22,7 +22,8 @@ import { NativeSelect } from "@/components/ui/native-select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { PageHeader } from "@/components/banuti/page-header"
-import { api, formatUGX, formatDate, serverTodayISO } from "@/lib/api"
+import { RecordExpenseDialog } from "@/components/banuti/record-expense-dialog"
+import { api, formatUGX, formatDate } from "@/lib/api"
 import { canRecordSales, useAuth } from "@/store/auth.store"
 
 type Sale = {
@@ -43,108 +44,20 @@ type Expense = {
 }
 type Financial = { revenue_ugx: number; expenses_ugx: number; net_ugx: number }
 
-function RecordExpenseDialog({ onDone }: { onDone: () => void }) {
-  const [open, setOpen] = useState(false)
-  const [category, setCategory] = useState("feed")
-  const [amount, setAmount] = useState("")
-  const [when, setWhen] = useState("")
-  const [description, setDescription] = useState("")
-  const [loading, setLoading] = useState(false)
-
-  useEffect(() => {
-    if (open && !when) serverTodayISO().then(setWhen)
-  }, [open, when])
-
-  async function submit() {
-    const amountNum = Number(amount)
-    if (!amountNum || amountNum <= 0) return toast.error("Enter a valid amount")
-    setLoading(true)
-    try {
-      await api("/finance/expenses", {
-        method: "POST",
-        body: JSON.stringify({
-          category,
-          amount_ugx: amountNum,
-          date: when,
-          description: description || null,
-        }),
-      })
-      toast.success("Expense recorded")
-      setOpen(false)
-      setAmount("")
-      setDescription("")
-      onDone()
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed")
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm">
-          <Plus className="size-4" /> Record expense
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Record expense</DialogTitle>
-          <DialogDescription>Feeds, vet medicine, labor, transport — it lands on the report instantly.</DialogDescription>
-        </DialogHeader>
-        <div className="grid gap-3">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-1.5">
-              <Label>Category</Label>
-              <NativeSelect value={category} onChange={(e) => setCategory(e.target.value)}>
-                <option value="feed">Feed</option>
-                <option value="vet_meds">Vet & Meds</option>
-                <option value="labor">Labor</option>
-                <option value="transport">Transport</option>
-                <option value="other">Other</option>
-              </NativeSelect>
-            </div>
-            <div className="grid gap-1.5">
-              <Label>Amount (UGX)</Label>
-              <Input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} />
-            </div>
-          </div>
-          <div className="grid gap-1.5">
-            <Label>Date</Label>
-            <Input type="date" value={when} onChange={(e) => setWhen(e.target.value)} />
-          </div>
-          <div className="grid gap-1.5">
-            <Label>Description (optional)</Label>
-            <Input value={description} onChange={(e) => setDescription(e.target.value)} />
-          </div>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button onClick={submit} disabled={loading}>{loading ? "Saving…" : "Save"}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
 export default function FinancePage() {
   const role = useAuth((s) => s.user?.role)
   const canSell = canRecordSales(role)
   const { data: financial } = useApi<Financial>(canSell ? "/reports/financial?months=6" : null)
   const { data: sales } = useApi<Sale[]>("/finance/sales")
   const { data: expenses } = useApi<Expense[]>("/finance/expenses")
-  const invalidate = useInvalidate()
-
-  // every financial write updates money reports and the dashboard at once
-  const afterMoneyChange = () => invalidate("/finance", "/reports", "/dashboard", "/alerts", "/animals")
+  const invalidateAfter = useInvalidateAfter()
 
   async function voidSale(id: number, tag: string | null) {
     if (!window.confirm(`Void the sale of ${tag}? The animal returns to FOR_SALE — history stays intact.`)) return
     try {
       await api(`/finance/sales/${id}/void`, { method: "POST" })
       toast.success("Sale voided — records corrected")
-      afterMoneyChange()
+      invalidateAfter("sale")
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to void")
     }
@@ -156,7 +69,7 @@ export default function FinancePage() {
         title="Sales & Expenses"
         description="Revenue captured from selling cows, and every shilling spent to run the ranch."
       >
-        <RecordExpenseDialog onDone={afterMoneyChange} />
+        <RecordExpenseDialog onDone={() => invalidateAfter("expense")} />
       </PageHeader>
 
       {canSell && (

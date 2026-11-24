@@ -4,7 +4,8 @@ import { useParams } from "next/navigation"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
-import { useApi, useInvalidate } from "@/hooks/use-api"
+import { useApi } from "@/hooks/use-api"
+import { useInvalidateAfter } from "@/lib/invalidation"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { HerdTypeBadge, PageHeader, StatusBadge } from "@/components/banuti/page-header"
@@ -36,18 +37,10 @@ export default function HerdDetailPage() {
   const { data: animals, loading } = useApi<Animal[]>(
     herdId ? `/animals?herd_id=${herdId}&live_only=true` : null
   )
-  const invalidate = useInvalidate()
+  const invalidateAfter = useInvalidateAfter()
 
   // recording a (mis)count affects the alerts list, dashboard and the counts history
-  const onCountRecorded = () =>
-    invalidate(
-      "/counts",
-      "/alerts",
-      "/dashboard",
-      "/herds",
-      "/animals",
-      herdId ? `/herds/${herdId}` : "/herds/"
-    )
+  const onCountRecorded = () => invalidateAfter("count")
 
   return (
     <div>

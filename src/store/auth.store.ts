@@ -53,6 +53,10 @@ export const canManageHealth = (r?: Role | null) =>
   r === "owner" || r === "manager" || r === "vet"
 export const canRecordSales = (r?: Role | null) =>
   r === "owner" || r === "manager"
+export const canRecordPurchases = (r?: Role | null) =>
+  r === "owner" || r === "manager"
+export const canRecordDeaths = (r?: Role | null) =>
+  r === "owner" || r === "manager"
 export const canSeeReports = (r?: Role | null) => r === "owner" || r === "manager"
 export const canManageUsers = (r?: Role | null) => r === "owner"
 export const canResolveAlerts = (r?: Role | null) =>

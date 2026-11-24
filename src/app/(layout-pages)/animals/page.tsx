@@ -4,7 +4,8 @@ import { useMemo, useState } from "react"
 import Link from "next/link"
 import { ArrowRight, Search } from "lucide-react"
 
-import { useApi, useInvalidate } from "@/hooks/use-api"
+import { useApi } from "@/hooks/use-api"
+import { useInvalidateAfter } from "@/lib/invalidation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { NativeSelect } from "@/components/ui/native-select"
@@ -45,10 +46,12 @@ export default function AnimalsPage() {
   const [herdFilter, setHerdFilter] = useState("")
   const [statusFilter, setStatusFilter] = useState("")
   const { data: animals, loading } = useApi<Animal[]>("/animals?live_only=true")
-  const invalidate = useInvalidate()
+  const invalidateAfter = useInvalidateAfter()
 
   // any animal action ripples through the whole app — no polling needed
-  const afterAnimalAction = () => invalidate("/animals", "/herds", "/dashboard", "/alerts", "/health", "/movements", "/reports", "/counts")
+  const afterMove = () => invalidateAfter("movement")
+  const afterSick = () => invalidateAfter("sick")
+  const afterSale = () => invalidateAfter("sale")
 
   const filtered = useMemo(
     () =>
@@ -135,7 +138,7 @@ export default function AnimalsPage() {
                           animalTag={a.tag_no}
                           currentHerdId={a.current_herd_id}
                           herds={herds ?? []}
-                          onDone={afterAnimalAction}
+                          onDone={afterMove}
                           trigger={
                             <Button variant="outline" size="sm" className="h-7 px-2 text-xs">
                               Move
@@ -147,7 +150,7 @@ export default function AnimalsPage() {
                         <MarkSickDialog
                           animalId={a.id}
                           animalTag={a.tag_no}
-                          onDone={afterAnimalAction}
+                          onDone={afterSick}
                           trigger={
                             <Button variant="outline" size="sm" className="h-7 px-2 text-xs">
                               Sick
@@ -159,7 +162,7 @@ export default function AnimalsPage() {
                         <SellAnimalDialog
                           animalId={a.id}
                           animalTag={a.tag_no}
-                          onDone={afterAnimalAction}
+                          onDone={afterSale}
                           trigger={
                             <Button size="sm" className="h-7 px-2 text-xs">
                               Sell

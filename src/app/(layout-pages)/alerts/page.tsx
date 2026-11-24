@@ -4,7 +4,8 @@ import Link from "next/link"
 import { toast } from "sonner"
 import { RefreshCw, Check } from "lucide-react"
 
-import { useApi, useInvalidate } from "@/hooks/use-api"
+import { useApi } from "@/hooks/use-api"
+import { useInvalidateAfter } from "@/lib/invalidation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -36,7 +37,7 @@ const TYPE_LABELS: Record<string, string> = {
 export default function AlertsPage() {
   const role = useAuth((s) => s.user?.role)
   const { data: alerts, loading } = useApi<Alert[]>("/alerts")
-  const invalidate = useInvalidate()
+  const invalidateAfter = useInvalidateAfter()
 
   const open = (alerts ?? []).filter((a) => a.status === "OPEN")
   const resolved = (alerts ?? []).filter((a) => a.status === "RESOLVED")
@@ -45,7 +46,7 @@ export default function AlertsPage() {
     try {
       const res = await api<{ new_alerts: number }>("/alerts/scan", { method: "POST" })
       toast.success(`Scan complete — ${res.new_alerts} new alert(s)`)
-      await invalidate("/alerts", "/dashboard")
+      await invalidateAfter("scan")
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Scan failed")
     }
@@ -55,7 +56,7 @@ export default function AlertsPage() {
     try {
       await api(`/alerts/${id}/resolve`, { method: "POST" })
       toast.success("Alert resolved")
-      await invalidate("/alerts", "/dashboard")
+      await invalidateAfter("scan")
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to resolve")
     }
