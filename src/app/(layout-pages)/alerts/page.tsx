@@ -34,7 +34,7 @@ const TYPE_LABELS: Record<string, string> = {
 
 export default function AlertsPage() {
   const role = useAuth((s) => s.user?.role)
-  const { data: alerts, loading, refresh } = useApi<Alert[]>("/alerts")
+  const { data: alerts, loading, refresh } = useApi<Alert[]>("/alerts", { pollMs: 15000 })
 
   const open = (alerts ?? []).filter((a) => a.status === "OPEN")
   const resolved = (alerts ?? []).filter((a) => a.status === "RESOLVED")
