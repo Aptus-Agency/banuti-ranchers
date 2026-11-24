@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import {
-  AlertTriangle,
+  Receipt,
   ArrowRight,
   Banknote,
   HeartPulse,
@@ -88,12 +88,14 @@ export default function DashboardPage() {
       {/* KPI row */}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {loading && !dash
-          ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)
+          ? Array.from({ length: showMoney ? 4 : 2 }).map((_, i) => (
+              <Skeleton key={i} className="h-36 rounded-xl" />
+            ))
           : [
               {
                 label: "Live cattle",
                 value: dash?.total_active ?? 0,
-                sub: `${dash?.herd_counts.length ?? 0} herds`,
+                sub: `across ${dash?.herd_counts.length ?? 0} herds`,
                 icon: Scale,
               },
               {
@@ -107,22 +109,23 @@ export default function DashboardPage() {
                 ? {
                     label: "Revenue this month",
                     value: formatUGX(dash?.revenue_ugx ?? 0) + " UGX",
-                    sub: `Expenses ${formatUGX(dash?.expenses_ugx ?? 0)}`,
+                    sub: `net ${formatUGX(dash?.net_ugx ?? 0)} UGX`,
                     icon: Banknote,
                   }
                 : null,
-              {
-                label: "Open alerts",
-                value: openAlerts?.length,
-                sub: "anomalies needing attention",
-                icon: AlertTriangle,
-                danger: (openAlerts?.length ?? 0) > 0,
-              },
+              showMoney
+                ? {
+                    label: "Expenses this month",
+                    value: formatUGX(dash?.expenses_ugx ?? 0) + " UGX",
+                    sub: "feed, meds, labor & more",
+                    icon: Receipt,
+                  }
+                : null,
             ]
               .filter(Boolean)
               .map((k: any) => (
                 <Card key={k.label} className="rounded-xl">
-                  <CardContent className="flex items-center gap-4 p-5">
+                  <CardContent className="flex flex-col items-start gap-3 p-5">
                     <div
                       className={
                         "flex size-11 shrink-0 items-center justify-center rounded-lg border " +
