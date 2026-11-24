@@ -4,8 +4,6 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 
 import { NotificationDropdown } from "@/components/notification-dropdown"
-import { AppLauncherDropdown } from "@/components/appLauncher-dropdown"
-import { LanguageDropdown } from "@/components/language-dropdown"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { GlobalSearch } from "@/components/global-search"
 import { UserDropdown } from "@/components/UserDropdown"
@@ -55,8 +53,6 @@ export default function Header() {
             <div className="ml-auto flex items-center gap-1">
                 <GlobalSearch />
                 <ThemeToggle />
-                <LanguageDropdown />
-                <AppLauncherDropdown />
                 <div className="relative hidden md:inline-flex">
                     <NotificationDropdown />
                 </div>

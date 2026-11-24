@@ -11,7 +11,7 @@ import { NativeSelect } from "@/components/ui/native-select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PageHeader } from "@/components/banuti/page-header"
 import { canManageHealth, useAuth } from "@/store/auth.store"
-import { api, daysBetween, formatDate, todayISO } from "@/lib/api"
+import { api, daysBetween, formatDate, serverTodayISO } from "@/lib/api"
 
 type HealthCase = {
   id: number
@@ -33,7 +33,7 @@ function CloseCaseControls({ hc, onDone }: { hc: HealthCase; onDone: () => void 
     try {
       await api(`/health/${hc.id}/close`, {
         method: "PATCH",
-        body: JSON.stringify({ outcome, sickbay_out_at: todayISO() }),
+        body: JSON.stringify({ outcome, sickbay_out_at: await serverTodayISO() }),
       })
       toast.success(
         outcome === "RECOVERED"

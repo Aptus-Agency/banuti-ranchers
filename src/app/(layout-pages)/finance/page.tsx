@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import { Plus, Undo2 } from "lucide-react"
 
@@ -22,7 +22,7 @@ import { NativeSelect } from "@/components/ui/native-select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { PageHeader } from "@/components/banuti/page-header"
-import { api, formatUGX, formatDate, todayISO } from "@/lib/api"
+import { api, formatUGX, formatDate, serverTodayISO } from "@/lib/api"
 import { canRecordSales, useAuth } from "@/store/auth.store"
 
 type Sale = {
@@ -47,9 +47,13 @@ function RecordExpenseDialog({ onDone }: { onDone: () => void }) {
   const [open, setOpen] = useState(false)
   const [category, setCategory] = useState("feed")
   const [amount, setAmount] = useState("")
-  const [when, setWhen] = useState(todayISO())
+  const [when, setWhen] = useState("")
   const [description, setDescription] = useState("")
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (open && !when) serverTodayISO().then(setWhen)
+  }, [open, when])
 
   async function submit() {
     const amountNum = Number(amount)

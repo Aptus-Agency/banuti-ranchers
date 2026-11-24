@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import { ArrowRight, Search } from "lucide-react"
-import { toast } from "sonner"
 
 import { useApi } from "@/hooks/use-api"
 import { Button } from "@/components/ui/button"
@@ -11,7 +10,7 @@ import { Input } from "@/components/ui/input"
 import { NativeSelect } from "@/components/ui/native-select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PageHeader, StatusBadge } from "@/components/banuti/page-header"
-import { DeathDialog, MarkSickDialog, MoveAnimalDialog, SellAnimalDialog } from "@/components/banuti/animal-actions"
+import { MarkSickDialog, MoveAnimalDialog, SellAnimalDialog } from "@/components/banuti/animal-actions"
 import {
   Table,
   TableBody,
@@ -26,7 +25,6 @@ import {
   canRecordSales,
   useAuth,
 } from "@/store/auth.store"
-import { api, todayISO } from "@/lib/api"
 
 type Herd = { id: number; name: string; type: string; animal_count: number }
 type Animal = {
@@ -59,29 +57,9 @@ export default function AnimalsPage() {
     [animals, search, herdFilter, statusFilter]
   )
 
-  async function recordCount() {
-    if (!herdFilter) return toast.error("Pick a herd first")
-    const herdName = herds?.find((h) => String(h.id) === herdFilter)?.name
-    const count = window.prompt(`Physical head-count in ${herdName} today:`)
-    if (count === null) return
-    try {
-      await api("/counts", {
-        method: "POST",
-        body: JSON.stringify({ herd_id: Number(herdFilter), date: todayISO(), count: Number(count) }),
-      })
-      toast.success("Head-count saved — system compares it automatically and alerts on any mismatch")
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to save count")
-    }
-  }
-
   return (
     <div>
-      <PageHeader title="Animals" description="Every animal in the ranch — filter by herd or search by tag.">
-        <Button variant="outline" onClick={recordCount}>
-          Record head-count
-        </Button>
-      </PageHeader>
+      <PageHeader title="Animals" description="Every animal in the ranch — filter by herd or search by tag." />
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="relative">

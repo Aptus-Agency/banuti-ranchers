@@ -60,3 +60,23 @@ export function daysBetween(a: string | Date, b: string | Date): number {
 export function todayISO(): string {
   return new Date().toISOString().slice(0, 10)
 }
+
+let serverTodayCache: { date: string; fetchedAt: number } | null = null
+
+/**
+ * The server's "today" — used to default date fields so records line up with
+ * the backend's notion of today (timezones can differ between browser & server).
+ */
+export async function serverTodayISO(): Promise<string> {
+  const hour = 3_600_000
+  if (serverTodayCache && Date.now() - serverTodayCache.fetchedAt < hour) {
+    return serverTodayCache.date
+  }
+  try {
+    const res = await api<{ date: string }>("/")
+    serverTodayCache = { date: res.date, fetchedAt: Date.now() }
+    return res.date
+  } catch {
+    return todayISO()
+  }
+}

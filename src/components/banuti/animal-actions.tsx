@@ -1,9 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { toast } from "sonner"
 
-import { api, todayISO } from "@/lib/api"
+import { api, serverTodayISO } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -39,9 +39,13 @@ export function MoveAnimalDialog({
 }) {
   const [open, setOpen] = useState(false)
   const [toHerd, setToHerd] = useState<string>('')
-  const [when, setWhen] = useState(todayISO())
+  const [when, setWhen] = useState("")
   const [reason, setReason] = useState("")
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (open && !when) serverTodayISO().then(setWhen)
+  }, [open, when])
 
   async function submit() {
     if (!toHerd) return toast.error("Choose the destination herd")
@@ -126,8 +130,12 @@ export function MarkSickDialog({
 }) {
   const [open, setOpen] = useState(false)
   const [diagnosis, setDiagnosis] = useState("")
-  const [when, setWhen] = useState(todayISO())
+  const [when, setWhen] = useState("")
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (open && !when) serverTodayISO().then(setWhen)
+  }, [open, when])
 
   async function submit() {
     setLoading(true)
@@ -197,8 +205,12 @@ export function SellAnimalDialog({
   const [open, setOpen] = useState(false)
   const [buyer, setBuyer] = useState("")
   const [price, setPrice] = useState("")
-  const [when, setWhen] = useState(todayISO())
+  const [when, setWhen] = useState("")
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (open && !when) serverTodayISO().then(setWhen)
+  }, [open, when])
 
   async function submit() {
     if (!buyer) return toast.error("Buyer is required")
@@ -279,9 +291,13 @@ export function DeathDialog({
   trigger: React.ReactNode
 }) {
   const [open, setOpen] = useState(false)
-  const [when, setWhen] = useState(todayISO())
+  const [when, setWhen] = useState("")
   const [cause, setCause] = useState("")
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (open && !when) serverTodayISO().then(setWhen)
+  }, [open, when])
 
   async function submit() {
     setLoading(true)

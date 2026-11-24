@@ -8,6 +8,7 @@ import { useApi } from "@/hooks/use-api"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { HerdTypeBadge, PageHeader, StatusBadge } from "@/components/banuti/page-header"
+import { HeadCountDialog } from "@/components/banuti/herd-count-dialog"
 import {
   Table,
   TableBody,
@@ -32,7 +33,7 @@ export default function HerdDetailPage() {
   const params = useParams<{ id: string }>()
   const herdId = params.id
   const { data: herd, loading: herdLoading } = useApi<Herd>(herdId ? `/herds/${herdId}` : null)
-  const { data: animals, loading } = useApi<Animal[]>(
+  const { data: animals, loading, refresh: refreshAnimals } = useApi<Animal[]>(
     herdId ? `/animals?herd_id=${herdId}&live_only=true` : null
   )
 
@@ -52,6 +53,14 @@ export default function HerdDetailPage() {
           description={herd?.notes ?? undefined}
         >
           {herd && <HerdTypeBadge type={herd.type} />}
+          {herd && (
+            <HeadCountDialog
+              herdId={herd.id}
+              herdName={herd.name}
+              expectedCount={animals?.length ?? 0}
+              onDone={refreshAnimals}
+            />
+          )}
         </PageHeader>
       )}
 
