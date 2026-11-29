@@ -49,7 +49,11 @@ export function RecordBirthDialog({
     if (open && !when) serverTodayISO().then(setWhen)
   }, [open, when])
 
-  const mothers = (animals ?? []).filter((a) => a.sex === "F" && a.status === "ACTIVE")
+  // mothers are the cows currently in the Maternity Ward — that's the ranch flow:
+  // move a cow close to calving into the Maternity Ward first, then record the birth
+  const mothers = (animals ?? []).filter(
+    (a) => a.sex === "F" && a.current_herd_name === "Maternity Ward"
+  )
 
   async function submit() {
     if (!motherId) return toast.error("Choose the mother")
@@ -66,7 +70,7 @@ export function RecordBirthDialog({
           notes: notes || null,
         }),
       })
-      toast.success(`Birth recorded — calf ${calfTag} auto-registered in its herd`)
+      toast.success(`Birth recorded — calf ${calfTag} auto-registered in the Nursery`)
       setMotherId("")
       setCalfTag("")
       setNotes("")
@@ -85,10 +89,16 @@ export function RecordBirthDialog({
         <DialogHeader>
           <DialogTitle>Record a birth</DialogTitle>
           <DialogDescription>
-            The calf is auto-registered in the mother's herd and linked to its mother — no
-            manual record adjustment.
+            The calf is auto-registered in the Nursery and linked to its mother — the mother stays
+            in the Maternity Ward until you move her back.
           </DialogDescription>
         </DialogHeader>
+        {mothers.length === 0 && (
+          <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-600 dark:text-amber-400">
+            No cows in the Maternity Ward. Move a cow that is close to calving there first — Actions
+            → Record movement.
+          </p>
+        )}
         <div className="grid gap-3">
           <div className="grid gap-1.5">
             <Label>Mother</Label>
@@ -96,7 +106,7 @@ export function RecordBirthDialog({
               value={motherId}
               onChange={setMotherId}
               animals={mothers}
-              placeholder="Select mother (active females)…"
+              placeholder="Select mother (Maternity Ward)…"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">

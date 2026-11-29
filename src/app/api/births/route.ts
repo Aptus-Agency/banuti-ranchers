@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server"
-import { desc, eq } from "drizzle-orm"
+import { desc, eq, like } from "drizzle-orm"
 
 import { db } from "@/server/db"
-import { animals, births } from "@/server/schema"
+import { animals, births, herds } from "@/server/schema"
 import { jsonError, requireAuth } from "@/server/auth"
 import { getAnimal } from "@/server/rules"
 
@@ -41,8 +41,17 @@ export async function POST(req: Request) {
   if (dup) return jsonError(409, `Tag ${calf_tag} already exists`)
 
   const mother = body.mother_id ? await getAnimal(Number(body.mother_id)) : null
-  const herdId = Number(body.herd_id) || mother?.currentHerdId || null
-  if (!herdId) return jsonError(400, "Provide the mother or a herd for the calf")
+
+  // Calves are auto-registered in the Nursery (explicit herd_id overrides).
+  // The mother stays where she is — the operator moves her back manually.
+  let herdId: number | null = null
+  if (body.herd_id) {
+    herdId = Number(body.herd_id)
+  } else {
+    const [nursery] = await db.select().from(herds).where(like(herds.name, "Nursery%")).limit(1)
+    if (!nursery) return jsonError(500, "Nursery herd missing — run the seed script")
+    herdId = nursery.id
+  }
 
   await db.insert(animals).values({
     tagNo: calf_tag,
