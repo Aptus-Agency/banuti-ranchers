@@ -7,6 +7,7 @@ import { useApi } from "@/hooks/use-api"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { PageHeader } from "@/components/banuti/page-header"
+import { ReportCatalogue } from "@/components/banuti/report-catalogue"
 import { Skeleton } from "@/components/ui/skeleton"
 import { canSeeReports, useAuth } from "@/store/auth.store"
 import { formatUGX } from "@/lib/api"
@@ -88,27 +89,41 @@ export default function ReportsPage() {
         </Button>
       </PageHeader>
 
-      {/* KPIs */}
-      <div className="grid gap-4 md:grid-cols-3">
-        {fin ? (
-          [
-            { label: "Revenue", value: fin.revenue_ugx, cls: "text-emerald-600 dark:text-emerald-400" },
-            { label: "Expenses", value: fin.expenses_ugx, cls: "text-red-600 dark:text-red-400" },
-            { label: "Net (incl. purchases)", value: fin.net_ugx, cls: fin.net_ugx >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400" },
-          ].map((k) => (
-            <Card key={k.label} className="rounded-xl">
-              <CardContent className="p-5">
-                <p className={"text-2xl font-semibold " + k.cls}>
-                  {formatUGX(k.value)} <span className="text-xs font-normal text-muted-foreground">UGX</span>
-                </p>
-                <p className="text-xs text-muted-foreground">{k.label} (6 months)</p>
-              </CardContent>
-            </Card>
-          ))
-        ) : (
-          Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-20 rounded-xl" />)
-        )}
+      {/* Report catalogue — planned reports, showcase tiles */}
+      <div>
+        <h2 className="mb-3 text-sm font-medium text-muted-foreground">Report catalogue — planned for the full build</h2>
+        <ReportCatalogue />
       </div>
+
+      <div>
+        <h2 className="mb-3 flex items-center gap-2 text-sm font-medium text-muted-foreground">
+          Live now — simple, meaningful reports
+          <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
+            Available
+          </span>
+        </h2>
+        <div className="space-y-6">
+          {/* KPIs */}
+          <div className="grid gap-4 md:grid-cols-3">
+            {fin ? (
+              [
+                { label: "Revenue", value: fin.revenue_ugx, cls: "text-emerald-600 dark:text-emerald-400" },
+                { label: "Expenses", value: fin.expenses_ugx, cls: "text-red-600 dark:text-red-400" },
+                { label: "Net (incl. purchases)", value: fin.net_ugx, cls: fin.net_ugx >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400" },
+              ].map((k) => (
+                <Card key={k.label} className="rounded-xl">
+                  <CardContent className="p-5">
+                    <p className={"text-2xl font-semibold " + k.cls}>
+                      {formatUGX(k.value)} <span className="text-xs font-normal text-muted-foreground">UGX</span>
+                    </p>
+                    <p className="text-xs text-muted-foreground">{k.label} (6 months)</p>
+                  </CardContent>
+                </Card>
+              ))
+            ) : (
+              Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-20 rounded-xl" />)
+            )}
+          </div>
 
       <Card className="rounded-xl">
         <CardHeader className="pb-2">
@@ -193,6 +208,8 @@ export default function ReportsPage() {
           </div>
         </CardContent>
       </Card>
+        </div>
+      </div>
     </div>
   )
 }
