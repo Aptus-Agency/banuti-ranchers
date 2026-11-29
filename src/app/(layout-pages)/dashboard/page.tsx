@@ -2,13 +2,16 @@
 
 import Link from "next/link"
 import {
-  Receipt,
   ArrowRight,
+  Baby,
   Banknote,
   HeartPulse,
+  Receipt,
   Scale,
+  Sprout,
   Stethoscope,
   Users,
+  type LucideIcon,
 } from "lucide-react"
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 
@@ -57,6 +60,44 @@ type Dashboard = {
 
 type FinancialReport = { monthly: { month: string; revenue: number; expenses: number }[] }
 
+/** Stat card — icon on top, value and label stacked in a column below. */
+function StatCard({
+  label,
+  value,
+  sub,
+  icon: Icon,
+  danger,
+}: {
+  label: string
+  value: string | number
+  sub: string
+  icon: LucideIcon
+  danger?: boolean
+}) {
+  return (
+    <Card className="rounded-xl">
+      <CardContent className="flex flex-col items-start gap-3 p-5">
+        <div
+          className={
+            "flex size-11 shrink-0 items-center justify-center rounded-lg border " +
+            (danger
+              ? "border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400"
+              : "border-border bg-muted/50 text-muted-foreground")
+          }
+        >
+          <Icon className="size-5" />
+        </div>
+        <div className="min-w-0">
+          <p className="truncate text-2xl font-semibold leading-tight">{value}</p>
+          <p className="text-xs text-muted-foreground">
+            {label} · {sub}
+          </p>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
 export default function DashboardPage() {
   const role = useAuth((s) => s.user?.role)
   const showMoney = role === "owner" || role === "manager"
@@ -76,6 +117,9 @@ export default function DashboardPage() {
   const mainHerds = dash?.herd_counts.filter((h) => h.type === "MAIN") ?? []
   const tempHerds = dash?.herd_counts.filter((h) => h.type === "TEMPORARY") ?? []
 
+  const herdCount = (name: string) =>
+    dash?.herd_counts.find((h) => h.name === name)?.count ?? 0
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-1">
@@ -87,64 +131,37 @@ export default function DashboardPage() {
 
       {/* KPI row */}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {loading && !dash
-          ? Array.from({ length: showMoney ? 4 : 2 }).map((_, i) => (
-              <Skeleton key={i} className="h-36 rounded-xl" />
-            ))
-          : [
-              {
-                label: "Live cattle",
-                value: dash?.total_active ?? 0,
-                sub: `across ${dash?.herd_counts.length ?? 0} herds`,
-                icon: Scale,
-              },
-              {
-                label: "In SickBay",
-                value: dash?.sickbay_in ?? 0,
-                sub: dash?.sickbay_overdue ? `${dash.sickbay_overdue} past 4-day limit` : "all within limits",
-                icon: Stethoscope,
-                danger: !!dash?.sickbay_overdue,
-              },
-              showMoney
-                ? {
-                    label: "Revenue this month",
-                    value: formatUGX(dash?.revenue_ugx ?? 0) + " UGX",
-                    sub: `net ${formatUGX(dash?.net_ugx ?? 0)} UGX`,
-                    icon: Banknote,
-                  }
-                : null,
-              showMoney
-                ? {
-                    label: "Expenses this month",
-                    value: formatUGX(dash?.expenses_ugx ?? 0) + " UGX",
-                    sub: "feed, meds, labor & more",
-                    icon: Receipt,
-                  }
-                : null,
-            ]
-              .filter(Boolean)
-              .map((k: any) => (
-                <Card key={k.label} className="rounded-xl">
-                  <CardContent className="flex flex-col items-start gap-3 p-5">
-                    <div
-                      className={
-                        "flex size-11 shrink-0 items-center justify-center rounded-lg border " +
-                        (k.danger
-                          ? "border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400"
-                          : "border-border bg-muted/50 text-muted-foreground")
-                      }
-                    >
-                      <k.icon className="size-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate text-2xl font-semibold leading-tight">{k.value}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {k.label} · {k.sub}
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+        {loading && !dash ? (
+          Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-36 rounded-xl" />)
+        ) : (
+          <>
+            <StatCard
+              label="Live cattle"
+              value={dash?.total_active ?? 0}
+              sub={`across ${dash?.herd_counts.length ?? 0} herds`}
+              icon={Scale}
+            />
+            <StatCard
+              label="In SickBay"
+              value={dash?.sickbay_in ?? 0}
+              sub={dash?.sickbay_overdue ? `${dash.sickbay_overdue} past 4-day limit` : "all within limits"}
+              icon={Stethoscope}
+              danger={!!dash?.sickbay_overdue}
+            />
+            <StatCard
+              label="Maternity Ward"
+              value={herdCount("Maternity Ward")}
+              sub="cows close to calving"
+              icon={Baby}
+            />
+            <StatCard
+              label="Nursery"
+              value={herdCount("Nursery")}
+              sub="young calves"
+              icon={Sprout}
+            />
+          </>
+        )}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -229,6 +246,24 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Revenue & expenses — after the herd strength view, for owner & manager */}
+      {showMoney && (
+        <div className="grid gap-4 md:grid-cols-2">
+          <StatCard
+            label="Revenue this month"
+            value={formatUGX(dash?.revenue_ugx ?? 0) + " UGX"}
+            sub={`net ${formatUGX(dash?.net_ugx ?? 0)} UGX`}
+            icon={Banknote}
+          />
+          <StatCard
+            label="Expenses this month"
+            value={formatUGX(dash?.expenses_ugx ?? 0) + " UGX"}
+            sub="feed, meds, labor & more"
+            icon={Receipt}
+          />
+        </div>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-3">
         {/* Open alerts */}
