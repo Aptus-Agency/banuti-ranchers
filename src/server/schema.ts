@@ -28,7 +28,9 @@ export const users = pgTable("users", {
   role: varchar("role", { length: 12 }).notNull(), // OWNER | MANAGER | VET | WORKER
   username: varchar("username", { length: 60 }).notNull().unique(),
   passwordHash: varchar("password_hash", { length: 255 }).notNull(),
-  active: boolean("active").notNull().default(true),
+  // JS-side defaults: the Postgres tables were created by SQLAlchemy with
+  // Python-side defaults, so the DB columns have no DEFAULT clauses.
+  active: boolean("active").notNull().$defaultFn(() => true),
   createdAt: timestamp("created_at").defaultNow(),
 })
 
@@ -46,10 +48,10 @@ export const animals = pgTable("animals", {
   breed: varchar("breed", { length: 60 }).notNull(),
   sex: char("sex", { length: 1 }).notNull(),
   dob: date("dob", { mode: "string" }),
-  purpose: varchar("purpose", { length: 60 }).notNull().default("beef"),
-  source: varchar("source", { length: 12 }).notNull().default("BRED"),
+  purpose: varchar("purpose", { length: 60 }).notNull().$defaultFn(() => "beef"),
+  source: varchar("source", { length: 12 }).notNull().$defaultFn(() => "BRED"),
   acquiredAt: date("acquired_at", { mode: "string" }).notNull(),
-  status: varchar("status", { length: 12 }).notNull().default("ACTIVE"),
+  status: varchar("status", { length: 12 }).notNull().$defaultFn(() => "ACTIVE"),
   currentHerdId: integer("current_herd_id").references(() => herds.id),
   motherId: integer("mother_id"),
   notes: text("notes"),
@@ -103,7 +105,7 @@ export const sales = pgTable("sales", {
   priceUgx: integer("price_ugx").notNull(),
   date: date("date", { mode: "string" }).notNull(),
   recordedBy: integer("recorded_by").notNull().references(() => users.id),
-  voided: boolean("voided").notNull().default(false),
+  voided: boolean("voided").notNull().$defaultFn(() => false),
   createdAt: timestamp("created_at").defaultNow(),
 })
 
@@ -127,7 +129,7 @@ export const expenses = pgTable("expenses", {
   description: varchar("description", { length: 255 }),
   herdId: integer("herd_id").references(() => herds.id),
   recordedBy: integer("recorded_by").notNull().references(() => users.id),
-  voided: boolean("voided").notNull().default(false),
+  voided: boolean("voided").notNull().$defaultFn(() => false),
   createdAt: timestamp("created_at").defaultNow(),
 })
 
@@ -157,12 +159,12 @@ export const deaths = pgTable("deaths", {
 export const alerts = pgTable("alerts", {
   id: serial("id").primaryKey(),
   type: varchar("type", { length: 20 }).notNull(),
-  severity: varchar("severity", { length: 10 }).notNull().default("HIGH"),
+  severity: varchar("severity", { length: 10 }).notNull().$defaultFn(() => "HIGH"),
   animalId: integer("animal_id").references(() => animals.id),
   herdId: integer("herd_id").references(() => herds.id),
   message: varchar("message", { length: 255 }).notNull(),
   raisedAt: date("raised_at", { mode: "string" }).notNull(),
-  status: varchar("status", { length: 10 }).notNull().default("OPEN"), // OPEN | RESOLVED
+  status: varchar("status", { length: 10 }).notNull().$defaultFn(() => "OPEN"), // OPEN | RESOLVED
   resolvedBy: integer("resolved_by").references(() => users.id),
   resolvedAt: date("resolved_at", { mode: "string" }),
   createdAt: timestamp("created_at").defaultNow(),
