@@ -1,7 +1,6 @@
 
 import AdminLayout from "@/components/layout/admin-layout"
 import { Toaster } from "sonner"
-import ThemeCustomizer from "@/components/theme-customizer"
 export default function LayoutPages({
   children,
 }: {
@@ -15,7 +14,6 @@ export default function LayoutPages({
           richColors
           closeButton
         />
-        <ThemeCustomizer />
       </AdminLayout>
   )
 }
