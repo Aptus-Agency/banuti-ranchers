@@ -60,6 +60,15 @@ type Dashboard = {
 
 type FinancialReport = { monthly: { month: string; revenue: number; expenses: number }[] }
 
+type Movement = {
+  id: number
+  animal_tag: string | null
+  from_herd_name: string | null
+  to_herd_name: string | null
+  moved_at: string
+  reason: string | null
+}
+
 /** Stat card — icon on top, value and label stacked in a column below. */
 function StatCard({
   label,
@@ -105,6 +114,7 @@ export default function DashboardPage() {
   const { data: dash, loading } = useApi<Dashboard>("/dashboard")
   const { data: openAlerts } = useApi<AlertOut[]>("/alerts?status=OPEN")
   const { data: cases } = useApi<HealthCaseOut[]>("/health?open_only=true")
+  const { data: movements } = useApi<Movement[]>("/movements?limit=50")
   const { data: fin } = useApi<FinancialReport | null>(showMoney ? "/reports/financial" : null)
 
   const chartData =
@@ -337,6 +347,37 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Movement log — full audit trail, same view as the reports page */}
+      <Card className="rounded-xl">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base">Movement log — full audit trail ({movements?.length ?? 0})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {movements && movements.length > 0 ? (
+            <div className="max-h-80 overflow-y-auto rounded-lg border">
+              <div className="grid grid-cols-4 gap-3 border-b bg-muted/50 px-4 py-2 text-xs font-medium text-muted-foreground">
+                <span>Date</span>
+                <span>Animal</span>
+                <span>Movement</span>
+                <span>Reason</span>
+              </div>
+              {movements.map((m) => (
+                <div key={m.id} className="grid grid-cols-4 gap-3 border-b px-4 py-2 text-sm last:border-0">
+                  <span className="text-muted-foreground">{m.moved_at}</span>
+                  <span className="font-medium">{m.animal_tag}</span>
+                  <span>
+                    {m.from_herd_name ?? "—"} → {m.to_herd_name}
+                  </span>
+                  <span className="text-muted-foreground">{m.reason ?? "—"}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="py-6 text-center text-sm text-muted-foreground">No movements recorded yet.</p>
+          )}
+        </CardContent>
+      </Card>
     </div>
   )
 }
