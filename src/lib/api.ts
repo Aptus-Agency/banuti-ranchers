@@ -1,7 +1,15 @@
 "use client"
 
-export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
+/**
+ * Backend target.
+ * - Set NEXT_PUBLIC_API_URL to point at an external API (e.g. the FastAPI
+ *   backend at http://localhost:8000 for offline/local dev).
+ * - Leave it unset to use the built-in Next.js API routes (/api/*) —
+ *   same-origin, which is how the app runs on Vercel.
+ */
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || ""
+
+const target = (path: string) => (API_URL ? `${API_URL}${path}` : `/api${path}`)
 
 export class ApiError extends Error {
   status: number
@@ -21,7 +29,7 @@ export async function api<T = unknown>(
   path: string,
   options: RequestInit = {}
 ): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await fetch(target(path), {
     ...options,
     headers: {
       "Content-Type": "application/json",
