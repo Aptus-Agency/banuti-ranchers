@@ -89,12 +89,6 @@ export default function ReportsPage() {
         </Button>
       </PageHeader>
 
-      {/* Report catalogue — planned reports, showcase tiles */}
-      <div>
-        <h2 className="mb-3 text-sm font-medium text-muted-foreground">Report catalogue — planned for the full build</h2>
-        <ReportCatalogue />
-      </div>
-
       <div>
         <h2 className="mb-3 flex items-center gap-2 text-sm font-medium text-muted-foreground">
           Live now — simple, meaningful reports
@@ -209,6 +203,12 @@ export default function ReportsPage() {
         </CardContent>
       </Card>
         </div>
+      </div>
+
+      {/* Report catalogue — planned reports, showcase tiles */}
+      <div>
+        <h2 className="mb-3 text-sm font-medium text-muted-foreground">Report catalogue — planned for the full build</h2>
+        <ReportCatalogue />
       </div>
     </div>
   )
